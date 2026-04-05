@@ -143,6 +143,7 @@ elif [ "$BROWSERS" -eq 1 ]; then #TASK F IMPLEMENTATION
             count=1
         fi
     done
+    echo "${current} ${count}" # prints the last alphabeticaly browser after the loop ends
     exit 0
 elif [ ! -z "$FILENAME" ] && [ "$ID" -eq -1 ]; then # TASK A IMPLEMENTATION
     #echo "ONLY FILE NAME GIVEN" #DEBUG
