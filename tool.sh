@@ -51,10 +51,10 @@ while [ $# -gt 0 ]; do # Parses the arguments
         continue
     elif [ $1 = "--born-since" ]; then
         DATE_A="$2"
-        echo "$DATE_A" #DEBUG
+        #echo "$DATE_A" #DEBUG
     elif [ $1 = "--born-until" ]; then
         DATE_B="$2"
-        echo "$DATE_B" #DEBUG
+        #echo "$DATE_B" #DEBUG
     elif [ $1 = "--browsers" ]; then # TASK F)
         BROWSERS=1
         shift 1
@@ -101,7 +101,7 @@ elif [ "$LASTNAMES" -eq 1 ]; then # TASK D IMPLEMENTATION
     exit 0
 
 elif [ -n "$DATE_A" ] || [ -n "$DATE_B" ]; then
-    echo "DATES GIVEN"
+    #echo "DATES GIVEN" #DEBUG
     fileCheck "$FILENAME" # Checks the condition of the file
     mapfile -t LINES < "$FILENAME" # Saves each line as an array element
     for LINE in "${LINES[@]}"; do # Parses all lines
@@ -115,10 +115,32 @@ elif [ -n "$DATE_A" ] || [ -n "$DATE_B" ]; then
             if [[ "${PARTS[4]}" > "$DATE_A" || "${PARTS[4]}" = "$DATE_A" ]] && [[ "${PARTS[4]}" < "$DATE_B" || "${PARTS[4]}" = "$DATE_B" ]]; then
                 echo "$LINE"
             fi
-        elif [[ "${PARTS[4]}" > "$DATE_A" || "${PARTS[4]}" = "$DATE_A" ]]; then
-            echo "$LINE"
-        elif [[ "${PARTS[4]}" < "$DATE_B" || "${PARTS[4]}" = "$DATE_B" ]]; then
-            echo "$LINE"
+        elif [ -n "$DATE_A" ]; then
+            if [[ "${PARTS[4]}" > "$DATE_A" || "${PARTS[4]}" = "$DATE_A" ]]; then
+                echo "$LINE"
+            fi
+        elif [ -n "$DATE_B" ]; then
+            if [[ "${PARTS[4]}" < "$DATE_B" || "${PARTS[4]}" = "$DATE_B" ]]; then
+                echo "$LINE"
+            fi
+        fi
+    done
+    exit 0
+elif [ "$BROWSERS" -eq 1 ]; then #TASK F IMPLEMENTATION
+    fileCheck "$FILENAME" # Checks the condition of the file
+    mapfile -t LINES < "$FILENAME" # Saves each line as an array element
+    browser_array=()
+    browser_num=()
+    for LINE in "${LINES[@]}"; do # Parses all lines
+        if [ "${LINE:0:1}" = "#" ]; then # Ignores comments
+            continue
+        fi
+        IFS='|' read -ra PARTS <<< "$LINE"
+        echo $PARTS #DEBUG MESSAGE
+        if [[ ! "${name_array[@]}" =~ "${PARTS[7]}" ]]; then # Ignores comments
+            echo "${PARTS[2]}" # DEBUG MESSAGE
+            browser_array+=("${PARTS[7]}")
+            browser_num[]
         fi
     done
     exit 0
