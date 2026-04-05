@@ -86,7 +86,7 @@ if [ "$ID" -gt 0 ]; then # TASK B IMPLEMENTATION
 elif [ "$FIRSTNAMES" -eq 1 ]; then # TASK C IMPLEMENTATION
     #echo "FIRST NAMES GIVEN" #DEBUG
     fileCheck "$FILENAME" # Checks the condition of the file
-    mapfile -t LINES < <(grep -v '^#' "$FILENAME" | cut -d'|' -f3 | sort -u) # sorts and cleans each line
+    mapfile -t LINES < <(grep -v '^#' "$FILENAME" | cut -d'|' -f3 | sort -u) # sorts and cleans each line based on the first name
     for LINE in "${LINES[@]}"; do
         echo "$LINE"
     done
@@ -94,7 +94,7 @@ elif [ "$FIRSTNAMES" -eq 1 ]; then # TASK C IMPLEMENTATION
 elif [ "$LASTNAMES" -eq 1 ]; then # TASK D IMPLEMENTATION
     #echo "LAST NAMES GIVEN" #DEBUG
     fileCheck "$FILENAME" # Checks the condition of the file
-    mapfile -t LINES < <(grep -v '^#' "$FILENAME" | cut -d'|' -f2 | sort -u) # sorts and cleans each line
+    mapfile -t LINES < <(grep -v '^#' "$FILENAME" | cut -d'|' -f2 | sort -u) # sorts and cleans each line based on the last name
     for LINE in "${LINES[@]}"; do
         echo "$LINE"
     done
@@ -127,24 +127,23 @@ elif [ -n "$DATE_A" ] || [ -n "$DATE_B" ]; then
     done
     exit 0
 elif [ "$BROWSERS" -eq 1 ]; then #TASK F IMPLEMENTATION
+    #echo "BROWSERS GIVEN" #DEBUG
     fileCheck "$FILENAME" # Checks the condition of the file
-    mapfile -t LINES < "$FILENAME" # Saves each line as an array element
-    browser_array=()
-    browser_num=()
-    for LINE in "${LINES[@]}"; do # Parses all lines
-        if [ "${LINE:0:1}" = "#" ]; then # Ignores comments
-            continue
-        fi
-        IFS='|' read -ra PARTS <<< "$LINE"
-        echo $PARTS #DEBUG MESSAGE
-        if [[ ! "${name_array[@]}" =~ "${PARTS[7]}" ]]; then # Ignores comments
-            echo "${PARTS[2]}" # DEBUG MESSAGE
-            browser_array+=("${PARTS[7]}")
-            browser_num[]
+    mapfile -t LINES < <(grep -v '^#' "$FILENAME" | cut -d'|' -f8 | sort ) # sorts and cleans each line based on the browser
+    count=0 # a count for each broweser
+    current="$LINES" # each browser that is checked inside the loop (starting value: the first browser in the array)
+    #echo "$LINES" #DEBUG
+    #echo "$count" #DEBUG
+    for LINE in "${LINES[@]}"; do
+        if [ "$current" = "$LINE" ]; then
+            ((count++))
+        else
+            echo "${current} ${count}"
+            current="$LINE"
+            count=1
         fi
     done
     exit 0
-
 elif [ ! -z "$FILENAME" ] && [ "$ID" -eq -1 ]; then # TASK A IMPLEMENTATION
     #echo "ONLY FILE NAME GIVEN" #DEBUG
     fileCheck "$FILENAME"
